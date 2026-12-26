@@ -1,3 +1,11 @@
+flsunslicer (2.1.1-1) unstable; urgency=medium
+
+  * Printer panel layout: the list of printers now lives in its own scrolled
+    area, so the "Add printer" and refresh buttons stay at the same place and
+    the status line stays visible whatever the number of printers.
+
+ -- zfonzy <174057958+zfonzy@users.noreply.github.com>  Sat, 26 Dec 2026 22:15:00 +0100
+
 flsunslicer (2.1.0-1) unstable; urgency=medium
 
   * Version 2.1.0 of the community fork (upstream base: FlsunSlicer 2.0.6).

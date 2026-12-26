@@ -7,6 +7,7 @@
 #include <wx/webview.h>
 #include <wx/stattext.h>
 #include <wx/simplebook.h>
+#include <wx/scrolwin.h>
 #include <wx/button.h>
 #include <wx/sizer.h>
 #include <wx/menu.h>
@@ -123,6 +124,8 @@ protected:
     std::map<int, wxWindow *> m_page_map;
 
     wxPanel * m_item_panel; //左侧列表区域
+    wxScrolledWindow *m_printer_list { nullptr };
+    wxBoxSizer *     m_printer_list_sizer { nullptr };
     ScalableButton *m_add_button;
     ScalableButton *m_refresh_button { nullptr };
     wxStaticText *  m_refresh_status { nullptr };

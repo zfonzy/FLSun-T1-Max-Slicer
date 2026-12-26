@@ -183,6 +183,15 @@ WebPage::WebPage(wxWindow *parent, wxWindowID winid) : wxPanel(parent, winid), m
     top_sizer->Add(m_refresh_button, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 6);
     item_sizer->Add(top_sizer, 0, wxEXPAND);
 
+    // The printer list scrolls on its own so the buttons above (and the status
+    // line below) never move when printers are added or removed.
+    m_printer_list = new wxScrolledWindow(m_item_panel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL);
+    m_printer_list->SetBackgroundColour(wxColor(255, 255, 255));
+    m_printer_list->SetScrollRate(0, 10);
+    m_printer_list_sizer = new wxBoxSizer(wxVERTICAL);
+    m_printer_list->SetSizer(m_printer_list_sizer);
+    item_sizer->Add(m_printer_list, 1, wxEXPAND);
+
     m_refresh_status = new wxStaticText(m_item_panel, wxID_ANY, wxEmptyString);
     m_refresh_status->SetForegroundColour(wxColor(90, 90, 90));
     item_sizer->Add(m_refresh_status, 0, wxEXPAND | wxALL, 6);
@@ -336,10 +345,10 @@ bool WebPage::addWebPanel(const wxString &url, wxString username)
     m_webManager->AddPage(webpage, url, true);
     int  id     = ++itemID;
     std::string lable_name = wxGetApp().symbol_turn_dot(username.ToStdString());
-    TopButton * button     = new TopButton(m_item_panel, id, lable_name);
-    auto num = m_item_panel->GetSizer()->GetItemCount();
-    m_item_panel->GetSizer()->Insert(num - 1, button, 0, wxEXPAND);
-    m_item_panel->Layout();
+    TopButton * button     = new TopButton(m_printer_list, id, lable_name);
+    m_printer_list_sizer->Add(button, 0, wxEXPAND);
+    m_printer_list->Layout();
+    m_printer_list->FitInside();
     button->SetBackgroundColour(wxColor(242, 242, 240));
     button->SetForegroundColour(wxColor(153, 153, 153));
     button->SetToolTip("IP:"+ url);
@@ -599,10 +608,11 @@ void WebPage::onMenuItem(wxCommandEvent &event)
                 m_config->WriteItem("printerIP." + iter.first.ToStdString(), iter.second);
             }
 
-            m_item_panel->GetSizer()->Detach(button);
+            m_printer_list_sizer->Detach(button);
             delete button;
             button = nullptr;
-            m_item_panel->Layout();
+            m_printer_list->Layout();
+            m_printer_list->FitInside();
             m_button_map.erase(get_button);
         }
 
