@@ -30,12 +30,12 @@ sudo apt remove flsunslicer        # keeps user configuration
 sudo apt purge flsunslicer         # removes everything
 ```
 
-## Companion content: FLSUN T1 Max profiles and Klipper config
+## FLSUN T1 Max profiles and Klipper config
 
-This repository also hosts the former `zfonzy/FLSun-T1-Max-Slicer` project,
-merged here with its full history in [`printer-t1-max/`](printer-t1-max/).
-**Since 2.1.2-1 the single `flsunslicer` package installs that material**, so
-there is no separate `flsun-t1-max-slicer` package any more.
+The T1 Max material (profiles + Klipper configuration) lives in
+[`printer-t1-max/`](printer-t1-max/) and is **installed by the single
+`flsunslicer` package** since 2.1.2-1, so there is no separate
+`flsun-t1-max-slicer` package any more.
 
 | Path in the package | Content |
 |---|---|

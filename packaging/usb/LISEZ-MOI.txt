@@ -54,7 +54,7 @@ Licence
 AGPL-3.0 (voir LICENSE dans les sources). FlsunSlicer est un fork de
 PrusaSlicer, lui-même dérivé de Slic3r.
 
-Dépôt : https://github.com/zfonzy/flsun-slicer-debian
-Release : https://github.com/zfonzy/flsun-slicer-debian/releases/tag/v2.1.2-1
+Dépôt : https://github.com/zfonzy/FLSun-T1-Max-Slicer
+Release : https://github.com/zfonzy/FLSun-T1-Max-Slicer/releases/tag/v2.1.2
 
 Build communautaire : non affilié, non approuvé et non supporté par FLSUN.
