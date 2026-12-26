@@ -14,10 +14,6 @@ Le paquet installe les fichiers dans `/usr/share/flsun-t1-max-slicer/`. Il ne le
 
 ## Vitesses du profil d'impression
 
-> Tableau complet, accélérations, coins, limites machine et comparaison avec
-> les specs constructeur : [`VITESSES.md`](VITESSES.md).
-
-
 Valeurs en mm/s. Les accélérations du profil restent sous 30 000 mm/s² (la plus haute laissée en place est 13 000).
 
 | Réglage | Valeur | Rôle |
@@ -36,6 +32,45 @@ Valeurs en mm/s. Les accélérations du profil restent sous 30 000 mm/s² (la pl
 `square_corner_velocity` de Klipper vaut 5. FlsunSlicer écrit cette valeur avec `M205 X`. Une valeur de 150, 300 ou 800 remplace le 5 de l'imprimante pendant l'impression et rend les virages trop brusques. Ici, chaque coin du profil est à 5, donc le G-code émet `M205 X5`.
 
 `M600` dans le profil machine appelle la macro `PAUSE`.
+
+### Accélérations (même fichier)
+
+| Réglage | Valeur |
+|---|---:|
+| Par défaut | 5000 mm/s² |
+| Contour externe | 6000 mm/s² |
+| Périmètres | 9000 mm/s² |
+| Remplissage | **13 000 mm/s²** (le plus haut du profil) |
+| Déplacement | 10 000 mm/s² |
+| Décélération | 6000 mm/s² |
+
+### Limites machine du profil vs firmware
+
+| Limite | Profil | `printer.cfg` |
+|---|---:|---:|
+| Vitesse max X/Y | 1200 mm/s | `max_velocity: 1200` |
+| Vitesse max Z | 1000 mm/s | `max_z_velocity: 1000` |
+| Accélération X/Y | 40 000 mm/s² | `max_accel: 40000` |
+| Accélération extrusion / déplacement / rétraction | 13 000 / 10 000 / 5000 mm/s² | — |
+| Jerk X/Y | 5 | `square_corner_velocity: 5` |
+
+`machine_limits_usage = time_estimate_only` : les limites ne brident pas le
+G-code, elles servent au calcul de durée. Elles sont alignées sur le firmware
+depuis la 2.1.2 (avant : 500 mm/s et 1500 mm/s², d'où une estimation fausse).
+
+### Specs constructeur vs profil
+
+| Spec T1 Max | Profil |
+|---|---|
+| Vitesse max 1000 mm/s | `max_print_speed` = 1000, `travel_speed` = 1000 |
+| Accélérations jusqu'à 30 000 mm/s² | max 13 000 |
+| Débit buse standard 52 mm³/s (90 en high-flow) | `max_volumetric_speed` = 52 |
+| Hauteur 297 mm | `max_print_height` = 297 |
+| Couches 0,1 – 0,35 mm | `min_layer_height` = 0.1, `max_layer_height` = 0.35 |
+
+À 0,45 mm de largeur et 0,2 mm de couche, 700 mm/s demandent 63 mm³/s : c'est la
+limite de débit (52 mm³/s) qui règle le débit réel avant la vitesse.
+
 
 ## Arrêt d'urgence et pause
 
