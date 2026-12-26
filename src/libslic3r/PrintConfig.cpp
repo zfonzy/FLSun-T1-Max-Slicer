@@ -4765,8 +4765,12 @@ void DynamicPrintConfig::normalize_fdm()
 
     if (this->has("wipe_tower_extruder")) {
         // If invalid, replace with 0.
-        int extruder      = this->opt<ConfigOptionInt>("wipe_tower_extruder")->value;
-        int num_extruders = this->opt<ConfigOptionFloats>("nozzle_diameter")->size();
+        int extruder = this->opt<ConfigOptionInt>("wipe_tower_extruder")->value;
+        // nozzle_diameter is a printer option: it is absent when a print preset
+        // is loaded on its own (CLI --load, partial config). Dereferencing it
+        // unconditionally crashed the application.
+        const ConfigOptionFloats *nozzles = this->opt<ConfigOptionFloats>("nozzle_diameter");
+        int num_extruders = nozzles != nullptr ? int(nozzles->size()) : 1;
         if (extruder < 0 || extruder > num_extruders)
             this->option("wipe_tower_extruder")->setInt(0);
     }

@@ -1,3 +1,18 @@
+flsunslicer (2.1.3-1) unstable; urgency=medium
+
+  * Fix a crash when a print preset is loaded without the printer preset
+    (CLI "--load print.ini", partial config): DynamicPrintConfig::normalize_fdm()
+    dereferenced nozzle_diameter unconditionally while validating
+    wipe_tower_extruder. The lookup is now guarded (falls back to one
+    extruder), so loading a profile that contains "wipe_tower_extruder" no
+    longer segfaults.
+  * Speeds verified end to end on the generated G-code with the T1 Max
+    profiles: F60000 (1000 mm/s travel), F24000 (400), F18000 (300),
+    F4800 (80), M204 S5000/6000/9000/10000/13000 and M205 X5, i.e. exactly
+    the profile values, all below the printer limits (1200 mm/s, 40 000 mm/s^2).
+
+ -- zfonzy <174057958+zfonzy@users.noreply.github.com>  Sat, 26 Dec 2026 23:05:00 +0100
+
 flsunslicer (2.1.2-1) unstable; urgency=medium
 
   * FLSUN T1 Max profile: machine limits aligned with the printer.
