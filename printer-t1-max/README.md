@@ -14,6 +14,10 @@ Le paquet installe les fichiers dans `/usr/share/flsun-t1-max-slicer/`. Il ne le
 
 ## Vitesses du profil d'impression
 
+> Tableau complet, accélérations, coins, limites machine et comparaison avec
+> les specs constructeur : [`VITESSES.md`](VITESSES.md).
+
+
 Valeurs en mm/s. Les accélérations du profil restent sous 30 000 mm/s² (la plus haute laissée en place est 13 000).
 
 | Réglage | Valeur | Rôle |

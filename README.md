@@ -44,6 +44,10 @@ The T1 Max material (profiles + Klipper configuration) lives in
 | `/usr/share/flsun-t1-max-slicer/klipper/printer.cfg` | Klipper configuration with the resume flag and position cleanup |
 | `/usr/share/flsun-t1-max-slicer/README.md` | upstream notes (speed table, corner velocity, emergency stop vs pause) |
 
+The speed table (profile values, accelerations, corner velocity, machine
+limits and the published T1 / T1 Max specs) is in
+[`printer-t1-max/VITESSES.md`](printer-t1-max/VITESSES.md).
+
 They are reference files: the slicer does not import them automatically.
 In FlsunSlicer use *Fichier > Importer > Importer une configuration* and pick the
 `.ini` you need; `printer.cfg` is meant to be copied to the printer.
