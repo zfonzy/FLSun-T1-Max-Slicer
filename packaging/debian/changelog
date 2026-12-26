@@ -1,3 +1,26 @@
+flsunslicer (2.1.2-1) unstable; urgency=medium
+
+  * FLSUN T1 Max profile: machine limits aligned with the printer.
+    - machine_max_feedrate_x/y: 500 -> 1200 mm/s (Klipper max_velocity).
+    - machine_max_feedrate_z: 12 -> 1000 mm/s (Klipper max_z_velocity).
+    - machine_max_acceleration_x/y: 9000 -> 40000 mm/s^2 (Klipper max_accel).
+    - machine_max_acceleration_extruding/travel/retracting: 100000/1500/100000
+      -> 13000/10000/5000, matching the accelerations used by the print
+      profile; the time estimate is no longer computed with 500 mm/s and
+      1500 mm/s^2.
+    - machine_max_jerk_x/y: 10 -> 5 (square_corner_velocity = 5).
+  * Fix bed_custom_texture pointing at a non-existent file
+    ("profiles/FLSun/n S1 -.svg", which also produced a runtime
+    "Unable to load bed texture" error): now profiles/FLSun/T1.svg.
+  * printer_model set to "FLSun T1 Max".
+  * Values checked against the published T1 Max specs (1000 mm/s max,
+    30 000 mm/s^2, 52 mm^3/s with the standard nozzle, 90 with the
+    high-flow one, 297 mm height, layer 0.1-0.35 mm):
+    - max_volumetric_speed 0 -> 52 (was unlimited);
+    - max_layer_height 0 -> 0.35, min_layer_height 0.07 -> 0.1.
+
+ -- zfonzy <174057958+zfonzy@users.noreply.github.com>  Sat, 26 Dec 2026 22:45:00 +0100
+
 flsunslicer (2.1.1-1) unstable; urgency=medium
 
   * Printer panel layout: the list of printers now lives in its own scrolled
