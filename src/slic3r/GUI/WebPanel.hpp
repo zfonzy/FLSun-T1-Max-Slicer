@@ -111,8 +111,10 @@ public:
 
 protected:
     void update();
-    bool probe_printer(const wxString &ip, wxString *hostname);
+    bool probe_printer(const wxString &ip, wxString *hostname, long timeout_ms = 2500);
     void set_refresh_status(const wxString &text);
+    bool is_known_ip(const wxString &ip) const;
+    void add_discovered_printer(const wxString &ip, const wxString &name);
 
 protected:
     wxSimplebook *      m_webManager;

@@ -1,3 +1,23 @@
+flsunslicer (2.1.4-1) unstable; urgency=medium
+
+  * Printer detection.
+    - The refresh button is now icon only (32x32): with a text label it
+      overflowed the 220 px column and was not visible.
+    - Clicking a printer in the list also runs the refresh.
+    - When no configured printer answers, the local /24 is scanned for
+      Moonraker hosts (32 threads, 800 ms timeout) and the printers found are
+      added to the list and to ipconfig.ini. This covers an address change
+      (DHCP) without re-adding the printer by hand.
+
+  * Klipper reference config: the upstream clean_nozzle macro moved to
+    X-37 Y155 (r = 159 mm) while the T1 Max print_radius is 150 mm, so Klipper
+    aborted with "Move out of range: -37.098 154.926 1.130" and the print
+    start failed. The same wipe pattern is now scaled to r <= 145 mm
+    (bed_mesh mesh_radius). Values re-checked against the published specs:
+    bed Phi300 (r = 150), max speed 1000 mm/s.
+
+ -- zfonzy <174057958+zfonzy@users.noreply.github.com>  Sun, 28 Dec 2026 22:10:00 +0100
+
 flsunslicer (2.1.3-1) unstable; urgency=medium
 
   * Fix a crash when a print preset is loaded without the printer preset

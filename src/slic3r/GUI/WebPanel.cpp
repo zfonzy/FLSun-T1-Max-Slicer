@@ -5,7 +5,18 @@
 #include <wx/socket.h>
 #include <wx/url.h>
 #include <curl/curl.h>
-#include <boost/filesystem.hpp> 
+#include <boost/filesystem.hpp>
+#include <boost/log/trivial.hpp> 
+#include <atomic>
+#include <cstring>
+#include <functional>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <vector>
+#include <ifaddrs.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
 namespace Slic3r {
 namespace GUI {
 
@@ -39,6 +50,62 @@ bool http_get(const std::string &url, std::string &body, long timeout_ms = 2500)
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &code);
     curl_easy_cleanup(curl);
     return res == CURLE_OK && code >= 200 && code < 400;
+}
+
+// IPv4 /24 prefix ("192.168.1.") of the first non-loopback interface, used to
+// look for a printer whose address changed (DHCP).
+std::string local_subnet_prefix()
+{
+    ifaddrs *addrs = nullptr;
+    if (getifaddrs(&addrs) != 0)
+        return std::string();
+    std::string result;
+    for (ifaddrs *it = addrs; it != nullptr; it = it->ifa_next) {
+        if (it->ifa_addr == nullptr || it->ifa_addr->sa_family != AF_INET)
+            continue;
+        const char *name = it->ifa_name != nullptr ? it->ifa_name : "";
+        if (std::strncmp(name, "lo", 2) == 0)
+            continue;
+        char buf[INET_ADDRSTRLEN] = { 0 };
+        auto *sin = reinterpret_cast<sockaddr_in *>(it->ifa_addr);
+        if (inet_ntop(AF_INET, &sin->sin_addr, buf, sizeof(buf)) == nullptr)
+            continue;
+        const std::string ip(buf);
+        const size_t      pos = ip.rfind('.');
+        if (pos != std::string::npos) {
+            result = ip.substr(0, pos + 1);
+            break;
+        }
+    }
+    freeifaddrs(addrs);
+    return result;
+}
+
+// Probes every host of the /24 in parallel. is_printer() must be thread safe.
+std::vector<std::string> scan_lan_for_printers(const std::string &prefix, const std::function<bool(const std::string &)> &is_printer)
+{
+    std::vector<std::string>  found;
+    std::mutex                found_mutex;
+    std::atomic<int>          next_host { 1 };
+    std::vector<std::thread>  workers;
+    constexpr int             kThreads = 32;
+    for (int i = 0; i < kThreads; ++i) {
+        workers.emplace_back([&]() {
+            for (;;) {
+                const int host = next_host.fetch_add(1);
+                if (host > 254)
+                    return;
+                const std::string ip = prefix + std::to_string(host);
+                if (is_printer(ip)) {
+                    std::lock_guard<std::mutex> lock(found_mutex);
+                    found.push_back(ip);
+                }
+            }
+        });
+    }
+    for (auto &worker : workers)
+        worker.join();
+    return found;
 }
 }
 
@@ -175,10 +242,13 @@ WebPage::WebPage(wxWindow *parent, wxWindowID winid) : wxPanel(parent, winid), m
     //m_add_button->SetMinSize(wxSize(30, 30));
     auto top_sizer = new wxBoxSizer(wxHORIZONTAL);
     top_sizer->Add(m_add_button, 0, wxALIGN_CENTER_VERTICAL);
-    m_refresh_button = new ScalableButton(m_item_panel, ++itemID, "refresh_btn", _L("Refresh printers"), wxDefaultSize,
+    // Icon only, fixed size: with a text label the button overflowed the 220 px
+    // column and became invisible.
+    m_refresh_button = new ScalableButton(m_item_panel, ++itemID, "refresh_btn", wxEmptyString, wxSize(32, 32),
                                           wxDefaultPosition, wxBU_EXACTFIT | wxNO_BORDER);
+    m_refresh_button->SetMinSize(wxSize(32, 32));
     m_refresh_button->SetBackgroundColour(wxColor(255, 255, 255));
-    m_refresh_button->SetToolTip(_L("Reconnect the configured printers"));
+    m_refresh_button->SetToolTip(_L("Reconnect the printers (and scan the network)"));
     m_refresh_button->Bind(wxEVT_LEFT_DOWN, &WebPage::onRefreshButton, this);
     top_sizer->Add(m_refresh_button, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 6);
     item_sizer->Add(top_sizer, 0, wxEXPAND);
@@ -372,6 +442,9 @@ bool WebPage::addWebPanel(const wxString &url, wxString username)
                 if (panel->is_connect_false)
                     panel->reLoad();
             }
+            // Selecting a printer also re-runs the connection check (and the
+            // network scan when it does not answer).
+            refresh_printers();
         } else {
             wxMessageBox(_("find web page failed"), _("warring"));
         }
@@ -421,13 +494,13 @@ void WebPage::CreateRefenshPage()
 }
 
 // Returns true when the host answers like a Moonraker/Klipper printer.
-bool WebPage::probe_printer(const wxString &ip, wxString *hostname)
+bool WebPage::probe_printer(const wxString &ip, wxString *hostname, long timeout_ms)
 {
     const std::string host = ip.ToStdString();
     const char *urls[]     = { "/server/info", ":7125/server/info" };
     for (const char *suffix : urls) {
         std::string body;
-        if (!http_get("http://" + host + suffix, body))
+        if (!http_get("http://" + host + suffix, body, timeout_ms))
             continue;
         // Moonraker answers with {"result": {"klippy_state": ...}}
         if (body.find("klippy_state") == std::string::npos)
@@ -489,12 +562,59 @@ void WebPage::refresh_printers()
         m_refresh_button->Enable(true);
     m_refreshing = false;
 
+    // Nothing answered: the printer address probably changed (DHCP). Look for
+    // Moonraker hosts on the local network and add the ones we do not know yet.
+    int added = 0;
+    if (reachable == 0) {
+        set_refresh_status(_L("No printer answered, scanning the network..."));
+        Layout();
+        wxYieldIfNeeded();
+        const std::string prefix = local_subnet_prefix();
+        BOOST_LOG_TRIVIAL(info) << "printer refresh: scanning " << prefix << "0/24";
+        if (!prefix.empty()) {
+            const std::vector<std::string> found = scan_lan_for_printers(prefix, [this](const std::string &ip) {
+                return probe_printer(wxString::FromUTF8(ip.c_str()), nullptr, 800);
+            });
+            for (const std::string &ip_str : found) {
+                const wxString ip = wxString::FromUTF8(ip_str.c_str());
+                if (is_known_ip(ip))
+                    continue;
+                wxString hostname;
+                probe_printer(ip, &hostname);
+                add_discovered_printer(ip, hostname.empty() ? ip : hostname);
+                ++added;
+            }
+            BOOST_LOG_TRIVIAL(info) << "printer refresh: " << found.size() << " Moonraker host(s) found, " << added << " added";
+        }
+        reachable += added;
+        total    += added;
+    }
+
     if (total == 0)
         set_refresh_status(_L("No printer configured"));
     else if (reachable == 0)
         set_refresh_status(wxString::Format(_L("0/%1% printer(s) reachable"), total));
     else
         set_refresh_status(wxString::Format(_L("%1%/%2% printer(s) reachable: %3%"), reachable, total, reachable_names));
+}
+
+bool WebPage::is_known_ip(const wxString &ip) const
+{
+    for (const auto &entry : m_name_and_ip) {
+        if (entry.second == ip)
+            return true;
+    }
+    return false;
+}
+
+void WebPage::add_discovered_printer(const wxString &ip, const wxString &name)
+{
+    if (!addWebPanel(ip, name))
+        return;
+    std::string key = "printerIP." + name.ToStdString();
+    std::string val = ip.ToStdString();
+    m_config->WriteItem(key, val);
+    BOOST_LOG_TRIVIAL(info) << "printer refresh: added " << val << " as " << key;
 }
 
 void WebPage::onRefreshButton(wxMouseEvent &event)
