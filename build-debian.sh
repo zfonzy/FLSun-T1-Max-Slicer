@@ -14,7 +14,7 @@ umask 022
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 PKG_NAME="flsunslicer"
-VERSION="${VERSION:-2.1.5}"
+VERSION="${VERSION:-2.1.6}"
 REVISION="${REVISION:-1}"
 ARCH="$(dpkg --print-architecture)"
 JOBS="${JOBS:-$(nproc)}"

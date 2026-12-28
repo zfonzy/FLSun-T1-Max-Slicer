@@ -240,18 +240,17 @@ WebPage::WebPage(wxWindow *parent, wxWindowID winid) : wxPanel(parent, winid), m
                                       wxBU_EXACTFIT | wxNO_BORDER);
 
     //m_add_button->SetMinSize(wxSize(30, 30));
-    auto top_sizer = new wxBoxSizer(wxHORIZONTAL);
-    top_sizer->Add(m_add_button, 0, wxALIGN_CENTER_VERTICAL);
-    // Icon only, fixed size: with a text label the button overflowed the 220 px
-    // column and became invisible.
-    m_refresh_button = new ScalableButton(m_item_panel, ++itemID, "refresh_btn", wxEmptyString, wxSize(32, 32),
+    // One button per row: side by side, the "Add Printer" label took the whole
+    // 220 px column and the refresh button was laid out with a 0x0 size.
+    item_sizer->Add(m_add_button, 0, wxEXPAND);
+    // Same construction as the "Add Printer" button: passing an explicit size
+    // made ScalableButton compute a 0-height button (invisible, unclickable).
+    m_refresh_button = new ScalableButton(m_item_panel, ++itemID, "refresh_btn", _L("Refresh"), wxDefaultSize,
                                           wxDefaultPosition, wxBU_EXACTFIT | wxNO_BORDER);
-    m_refresh_button->SetMinSize(wxSize(32, 32));
     m_refresh_button->SetBackgroundColour(wxColor(255, 255, 255));
     m_refresh_button->SetToolTip(_L("Reconnect the printers (and scan the network)"));
     m_refresh_button->Bind(wxEVT_LEFT_DOWN, &WebPage::onRefreshButton, this);
-    top_sizer->Add(m_refresh_button, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 6);
-    item_sizer->Add(top_sizer, 0, wxEXPAND);
+    item_sizer->Add(m_refresh_button, 0, wxEXPAND | wxTOP, 4);
 
     // The printer list scrolls on its own so the buttons above (and the status
     // line below) never move when printers are added or removed.

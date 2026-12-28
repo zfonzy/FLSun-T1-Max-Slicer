@@ -10,15 +10,15 @@ system libraries shipped by Debian 13.
 | | |
 |---|---|
 | Upstream version | FlsunSlicer 2.0.6 (tag `2.0.6`) |
-| Fork version | 2.1.5 (this package: 2.1.5-1) |
-| Package version | `2.1.5-1` |
+| Fork version | 2.1.6 (this package: 2.1.6-1) |
+| Package version | `2.1.6-1` |
 | Target | Debian 13 "trixie", amd64 |
 | License | AGPL-3.0 (see `LICENSE`) |
 
 ## Installation
 
 ```bash
-sudo apt install ./flsunslicer_2.1.5-1_amd64.deb
+sudo apt install ./flsunslicer_2.1.6-1_amd64.deb
 ```
 
 Then launch **FlsunSlicer** from the application menu, or run `FlsunSlicer`.
@@ -34,7 +34,7 @@ sudo apt purge flsunslicer         # removes everything
 
 The T1 Max material (profiles + Klipper configuration) lives in
 [`printer-t1-max/`](printer-t1-max/) and is **installed by the single
-`flsunslicer` package** since 2.1.5-1, so there is no separate
+`flsunslicer` package** since 2.1.6-1, so there is no separate
 `flsun-t1-max-slicer` package any more.
 
 | Path in the package | Content |
@@ -135,15 +135,15 @@ SKIP_BUILD=1 ./build-debian.sh        # re-package an existing build tree
 JOBS=8 ./build-debian.sh              # limit parallelism
 ```
 
-Output: `dist/flsunslicer_2.1.5-1_amd64.deb` plus its `.sha256`.
+Output: `dist/flsunslicer_2.1.6-1_amd64.deb` plus its `.sha256`.
 
 To produce the full set that is published (binary + source archive), also run:
 
 ```bash
-git archive --format=tar.gz --prefix=flsun-slicer-debian-2.1.5-1/ HEAD \
-    -o dist/flsunslicer_2.1.5-1_source.tar.gz
-(cd dist && sha256sum flsunslicer_2.1.5-1_source.tar.gz \
-    > flsunslicer_2.1.5-1_source.tar.gz.sha256)
+git archive --format=tar.gz --prefix=flsun-slicer-debian-2.1.6-1/ HEAD \
+    -o dist/flsunslicer_2.1.6-1_source.tar.gz
+(cd dist && sha256sum flsunslicer_2.1.6-1_source.tar.gz \
+    > flsunslicer_2.1.6-1_source.tar.gz.sha256)
 ```
 
 A ready-to-use cover letter for a USB key (or any offline medium) is in
@@ -193,7 +193,7 @@ so the following changes were needed (see `patches/`):
     `OCCTWrapper.so` moved from `/usr/bin` to
     `/usr/lib/<multiarch>/FlsunSlicer` (`SLIC3R_OCCT_WRAPPER_DIR`), so no
     shared object is installed in `PATH` any more.
-11. **Relocatable paths (2.1.5-1)** — no install location is trusted blindly:
+11. **Relocatable paths (2.1.6-1)** — no install location is trusted blindly:
     the resources directory and the `OCCTWrapper.so` plugin are resolved by
     trying, in order, the build-time location, paths relative to the
     executable, and the dynamic loader search path (see below).
@@ -225,7 +225,7 @@ loaded, the error message lists every path that was tried.
 | `FlsunSlicer --help` | OK, reports 2.0.6 |
 | GUI start (Xvfb) | OK, reaches the configuration wizard, no exception |
 | Headless slice (`--export-gcode` on a 20×20×10 mm cube) | OK, valid G-code |
-| `sudo apt install ./flsunslicer_2.1.5-1_amd64.deb` | OK |
+| `sudo apt install ./flsunslicer_2.1.6-1_amd64.deb` | OK |
 | `sudo apt purge flsunslicer` | OK, no leftovers |
 | STEP import (`--export-stl` on a bogus .step) | OK, OpenCASCADE error proves `OCCTWrapper.so` loads from `/usr/lib/<multiarch>/FlsunSlicer` |
 | Relocation: same binary copied to `/tmp/reloc/{bin,share,lib}` with `/usr/share/FlsunSlicer` and `/usr/lib/.../FlsunSlicer` hidden | OK — GUI starts from `../share/FlsunSlicer`, plugin loaded from `../lib/FlsunSlicer` |
@@ -274,7 +274,7 @@ compilé depuis les sources amont contre les bibliothèques système de Debian 1
 ### Installation
 
 ```bash
-sudo apt install ./flsunslicer_2.1.5-1_amd64.deb
+sudo apt install ./flsunslicer_2.1.6-1_amd64.deb
 FlsunSlicer          # ou via le menu Applications > Graphisme
 ```
 

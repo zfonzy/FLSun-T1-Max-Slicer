@@ -1,3 +1,20 @@
+flsunslicer (2.1.6-1) unstable; urgency=medium
+
+  * Reference printer.cfg aligned with the machine after the anomalies found
+    on the live configuration:
+    - max_extrude_cross_section 50 -> 400 (a 25 mm manual extrusion was
+      rejected with "Move exceeds maximum extrusion");
+    - print_radius stays 150 (Phi300 bed); the printer had been raised to 170,
+      which allowed moves outside the bed;
+    - clean_nozzle already limited to r <= 145 mm.
+  * Printer panel: the refresh button is a labelled "Refresh" button under
+    "Add Printer" (the icon-only variant could collapse to a zero size).
+  * Same values re-verified on the printer after FIRMWARE_RESTART:
+    print_radius 150, max_extrude_cross_section 400, max_velocity 1200,
+    max_accel 40000, square_corner_velocity 5, clean_nozzle r = 143.6 mm.
+
+ -- zfonzy <174057958+zfonzy@users.noreply.github.com>  Sun, 28 Dec 2026 22:55:00 +0100
+
 flsunslicer (2.1.5-1) unstable; urgency=medium
 
   * Machine limits aligned with the published FLSUN specs (verified on both
